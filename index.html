@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LastSeenCalc</title>
+
+    <!-- SEO -->
+    <meta name="description" content="Track countdowns and backtrack time with LastSeenCalc — a free, fast, browser-based time tool.">
+    <meta name="author" content="Cheat Sovan Reach">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="LastSeenCalc">
+    <meta property="og:description" content="Track countdowns and backtrack time — free and instant.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://lastseencalc.netlify.app">
+    <meta property="og:image" content="https://lastseencalc.netlify.app/og-image.png">
+
+    <!-- Twitter/X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LastSeenCalc">
+    <meta name="twitter:description" content="Track countdowns and backtrack time — free and instant.">
+    <meta name="twitter:image" content="https://lastseencalc.netlify.app/og-image.png">
+
+    <!-- Security -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' https:;">
+
+    <!-- Favicon -->
+    <link rel="icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "LastSeenCalc",
+        "url": "https://lastseencalc.netlify.app",
+        "description": "Track countdowns, calculate how long ago a time was, and backtrack time — free and instant.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        }
+    }
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="suite-wrap">
+    <div class="suite-title">
+        <img src="/favicon-32x32.png" alt="LastSeenCalc logo" width="22" height="22">
+        LastSeenCalc
+    </div>
+
+    <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true"
+                aria-controls="panel-backtrack" id="tab-backtrack">
+            <i class="ti ti-history" aria-hidden="true"></i>
+            <span>Backtracker</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false"
+                aria-controls="panel-timeago" id="tab-timeago">
+            <i class="ti ti-clock-play" aria-hidden="true"></i>
+            <span>Time Ago</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false"
+                aria-controls="panel-countdown" id="tab-countdown">
+            <i class="ti ti-calendar-event" aria-hidden="true"></i>
+            <span>Countdowns</span>
+        </button>
+    </div>
+
+    <!-- Backtracker Panel -->
+    <div id="panel-backtrack" class="panel active" role="tabpanel" aria-labelledby="tab-backtrack">
+        <div class="clock-label">Current time</div>
+        <div class="clock" id="bt-clock">--:--:-- --</div>
+
+        <div class="note-row">
+            <label for="bt-note">
+                <i class="ti ti-tag" aria-hidden="true"></i> Label
+                <span class="note-optional">(optional)</span>
+            </label>
+            <input type="text" id="bt-note" maxlength="60"
+                   placeholder="e.g. Last seen John, Left home…"
+                   aria-label="Optional label for this calculation">
+        </div>
+
+        <div class="input-row">
+            <label for="bt-h">Hours</label>
+            <input type="number" id="bt-h" min="0" max="9999" value="" placeholder="0" inputmode="numeric">
+        </div>
+        <div class="input-row">
+            <label for="bt-m">Minutes</label>
+            <input type="number" id="bt-m" min="0" max="59" value="" placeholder="0" inputmode="numeric">
+        </div>
+        <div class="input-row">
+            <label for="bt-s">Seconds</label>
+            <input type="number" id="bt-s" min="0" max="59" value="" placeholder="0" inputmode="numeric">
+        </div>
+
+        <button class="btn" id="bt-calculate-btn">
+            <i class="ti ti-clock-minus" aria-hidden="true"></i> Calculate
+        </button>
+
+        <div class="result-box" id="bt-result" aria-live="polite">
+            <span class="placeholder">Enter a duration above and press Calculate.</span>
+        </div>
+
+        <div id="bt-history"></div>
+    </div>
+
+    <!-- Time Ago Panel -->
+    <div id="panel-timeago" class="panel" role="tabpanel" aria-labelledby="tab-timeago">
+        <div class="clock-label">Current time</div>
+        <div class="clock" id="ta-clock">--:--:-- --</div>
+
+        <p class="ta-hint">Enter a time and see how long ago it was — updates live every second.</p>
+
+        <div class="note-row">
+            <label for="ta-note">
+                <i class="ti ti-tag" aria-hidden="true"></i> Label
+                <span class="note-optional">(optional)</span>
+            </label>
+            <input type="text" id="ta-note" maxlength="60"
+                   placeholder="e.g. Last seen John, Meeting started…"
+                   aria-label="Optional label for this tracked time">
+        </div>
+
+        <div class="ta-input-row">
+            <div class="ta-input-group">
+                <label for="ta-h">Hour</label>
+                <input type="number" id="ta-h" min="1" max="12"
+                       placeholder="00" inputmode="numeric" aria-label="Hour">
+            </div>
+            <div class="ta-sep">:</div>
+            <div class="ta-input-group">
+                <label for="ta-m">Min</label>
+                <input type="number" id="ta-m" min="0" max="59"
+                       placeholder="00" inputmode="numeric" aria-label="Minutes">
+            </div>
+            <div class="ta-input-group">
+                <label for="ta-ampm">AM/PM</label>
+                <select id="ta-ampm" aria-label="AM or PM">
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                </select>
+            </div>
+            <div class="ta-input-group">
+                <label>&nbsp;</label>
+                <button class="ta-now-btn-inline" id="ta-now-btn" aria-label="Use current time and start tracking">
+                    <i class="ti ti-clock" aria-hidden="true"></i> Now
+                </button>
+            </div>
+        </div>
+
+        <button class="btn" id="ta-start-btn">
+            <i class="ti ti-player-play" aria-hidden="true"></i> Start tracking
+        </button>
+
+        <div class="ta-result" id="ta-result" style="display:none;" aria-live="polite">
+            <div class="ta-result-note" id="ta-result-note" style="display:none;"></div>
+            <div class="ta-result-label">Time since</div>
+            <div class="ta-result-time" id="ta-result-time">--:-- --</div>
+            <div class="ta-result-date" id="ta-result-date"></div>
+            <div class="ta-result-elapsed" id="ta-result-elapsed">--</div>
+            <button class="btn-copy ta-copy-btn" id="ta-copy-btn" style="margin-top:12px;">
+                <i class="ti ti-copy" aria-hidden="true"></i> Copy result
+            </button>
+        </div>
+
+        <button class="btn btn-secondary" id="ta-stop-btn" style="display:none; margin-top:12px;">
+            <i class="ti ti-player-stop" aria-hidden="true"></i> Stop &amp; reset
+        </button>
+
+        <div id="ta-history"></div>
+    </div>
+
+    <!-- Countdown Panel -->
+    <div id="panel-countdown" class="panel" role="tabpanel" aria-labelledby="tab-countdown">
+        <div class="event-form">
+            <input type="text" id="cd-name" placeholder="Event name (e.g. Project deadline)"
+                   maxlength="48" aria-label="Event name">
+            <input type="datetime-local" id="cd-date" aria-label="Event date and time">
+            <button class="btn" id="cd-add-btn">
+                <i class="ti ti-plus" aria-hidden="true"></i> Add event
+            </button>
+            <div class="import-export-row">
+                <button class="btn btn-secondary import-export-btn" id="export-btn">
+                    <i class="ti ti-download" aria-hidden="true"></i> Export
+                </button>
+                <label class="btn btn-secondary import-export-btn" id="import-label" aria-label="Import events">
+                    <i class="ti ti-upload" aria-hidden="true"></i> Import
+                    <input type="file" accept=".json" id="import-input">
+                </label>
+            </div>
+        </div>
+        <div class="event-list" id="cd-list" aria-live="polite">
+            <div class="empty-state">No events yet. Add one above.</div>
+        </div>
+        <button class="btn btn-secondary" id="clear-elapsed-btn">
+            <i class="ti ti-trash" aria-hidden="true"></i> Clear elapsed
+        </button>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script src="utils.js"></script>
+<script src="backtracker.js"></script>
+<script src="countdown.js"></script>
+<script src="timeago.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
