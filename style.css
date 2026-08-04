@@ -537,6 +537,7 @@ body {
 
 .ta-input-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     gap: 10px;
     margin-bottom: 14px;
@@ -754,4 +755,19 @@ body {
 /* Days ago input in Time Ago */
 #ta-d {
     width: 60px;
+}
+
+/* On very narrow phones, the Days/Hour/Min/AM-PM/Now row no longer fits on
+   one line. Let it wrap and drop the Now button to its own full-width row
+   rather than allowing horizontal overflow. */
+@media (max-width: 360px) {
+    .ta-input-row { gap: 8px; row-gap: 10px; }
+    .ta-input-group input[type="number"] { width: 50px; font-size: 0.95rem; padding: 10px 4px; }
+    .ta-input-group select { width: 58px; padding: 10px 4px; }
+    .ta-sep { font-size: 1.1rem; padding-bottom: 8px; }
+    .ta-input-group:has(.ta-now-btn-inline) {
+        flex-basis: 100%;
+        margin-top: 2px;
+    }
+    .ta-now-btn-inline { width: 100%; }
 }
