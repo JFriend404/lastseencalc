@@ -136,7 +136,13 @@
                    aria-label="Optional label for this tracked time">
         </div>
 
-        <div class="ta-input-row">
+<div class="ta-input-row">
+            <div class="ta-input-group">
+                <label for="ta-d">Days ago</label>
+                <input type="number" id="ta-d" min="0" max="999" value="0"
+                       placeholder="0" inputmode="numeric" aria-label="Days ago">
+            </div>
+            <div class="ta-sep" style="font-size:1rem; padding-bottom:8px; color:#334155;">+</div>
             <div class="ta-input-group">
                 <label for="ta-h">Hour</label>
                 <input type="number" id="ta-h" min="1" max="12"

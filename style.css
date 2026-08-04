@@ -744,3 +744,14 @@ body {
 @media (max-width: 400px) {
     .ta-now-btn-inline { width: 60px; font-size: 11px; padding: 9px 4px; }
 }
+/* Narrower inputs when seconds added to Time Ago row */
+@media (max-width: 480px) {
+    .ta-input-group input[type="number"] { width: 56px; }
+    .ta-input-group select { width: 68px; }
+    .ta-now-btn-inline { width: 56px; font-size: 11px; }
+    .ta-sep { font-size: 1.2rem; }
+}
+/* Days ago input in Time Ago */
+#ta-d {
+    width: 60px;
+}

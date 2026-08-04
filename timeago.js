@@ -1,15 +1,14 @@
 // ── State ──────────────────────────────────────────────────────────────────────
-let taTracking   = false;
-let taHours24    = null;
-let taMinutes    = null;
-let taLastCopied = '';
+let taTracking    = false;
+let taTargetTime  = null; // exact Date object the user is tracking from
+let taLastCopied  = '';
 let taCurrentNote = '';
 
 const MAX_TA_HISTORY = 5;
 let taHistory = [];
 try { taHistory = JSON.parse(localStorage.getItem('lsc_ta_history') || '[]'); } catch(e) {}
 
-// ── Fill inputs with current time AND start tracking immediately ──────────────
+// ── Fill inputs with current time AND start tracking ───────────────────────────
 function useCurrentTime() {
     const now = new Date();
     let hours12 = now.getHours() % 12;
@@ -17,16 +16,34 @@ function useCurrentTime() {
     const minutes = now.getMinutes();
     const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
 
+    document.getElementById('ta-d').value    = 0;
     document.getElementById('ta-h').value    = hours12;
     document.getElementById('ta-m').value    = minutes;
     document.getElementById('ta-ampm').value = ampm;
 
     calcTimeAgo();
-    showToast('Tracking from current time');
+}
+
+// ── Build target Date from inputs ──────────────────────────────────────────────
+function buildTargetDate(days, hours12, minutes, ampm) {
+    let hours24 = hours12 % 12;
+    if (ampm === 'PM') hours24 += 12;
+
+    const target = new Date();
+    target.setHours(hours24, minutes, 0, 0);
+
+    // Subtract the days offset
+    target.setDate(target.getDate() - days);
+
+    // If after subtracting days the time is still in the future, go back one more day
+    if (target > new Date()) target.setDate(target.getDate() - 1);
+
+    return target;
 }
 
 // ── Calculate ──────────────────────────────────────────────────────────────────
 function calcTimeAgo() {
+    const dVal = parseInt(document.getElementById('ta-d').value) || 0;
     const hVal = parseInt(document.getElementById('ta-h').value);
     const mVal = parseInt(document.getElementById('ta-m').value) || 0;
     const ampm = document.getElementById('ta-ampm').value;
@@ -40,22 +57,21 @@ function calcTimeAgo() {
         showToast('Enter valid minutes between 0 and 59.');
         return;
     }
+    if (dVal < 0) {
+        showToast('Days cannot be negative.');
+        return;
+    }
 
-    let hours24 = hVal % 12;
-    if (ampm === 'PM') hours24 += 12;
-
-    taHours24     = hours24;
-    taMinutes     = mVal;
+    taTargetTime  = buildTargetDate(dVal, hVal, mVal, ampm);
     taTracking    = true;
     taCurrentNote = note;
 
-    // Show note in result box
     const noteEl = document.getElementById('ta-result-note');
     if (note) {
-        noteEl.textContent    = note;
-        noteEl.style.display  = 'block';
+        noteEl.textContent   = note;
+        noteEl.style.display = 'block';
     } else {
-        noteEl.style.display  = 'none';
+        noteEl.style.display = 'none';
     }
 
     document.getElementById('ta-result').style.display   = 'block';
@@ -67,15 +83,17 @@ function calcTimeAgo() {
 
 // ── Update (called by tick() every second) ─────────────────────────────────────
 function updateTimeAgo() {
-    if (!taTracking || taHours24 === null) return;
+    if (!taTracking || !taTargetTime) return;
 
-    const now    = new Date();
-    let target   = new Date(now);
-    target.setHours(taHours24, taMinutes, 0, 0);
-    if (target > now) target.setDate(target.getDate() - 1);
-
-    const diffMs   = now - target;
+    const now      = new Date();
+    const diffMs   = now - taTargetTime;
     const diffSecs = Math.floor(diffMs / 1000);
+
+    if (diffSecs < 0) {
+        document.getElementById('ta-result-elapsed').textContent = 'Time is in the future';
+        return;
+    }
+
     const d = Math.floor(diffSecs / 86400);
     const h = Math.floor((diffSecs % 86400) / 3600);
     const m = Math.floor((diffSecs % 3600) / 60);
@@ -87,19 +105,19 @@ function updateTimeAgo() {
     if (m > 0) parts.push(`${m} minute${m > 1 ? 's' : ''}`);
     parts.push(`${s} second${s !== 1 ? 's' : ''}`);
 
-    const timeLabel  = target.toLocaleTimeString(LOCALE, {
+    const timeLabel  = taTargetTime.toLocaleTimeString(LOCALE, {
         hour: '2-digit', minute: '2-digit', hour12: true
     });
+    const dateLabel  = formatDate(taTargetTime);
     const elapsedStr = parts.join(', ') + ' ago';
 
     document.getElementById('ta-result-time').textContent    = timeLabel;
-    document.getElementById('ta-result-date').textContent    =
-        target.getDate() !== now.getDate() ? formatDate(target) : 'Earlier today';
+    document.getElementById('ta-result-date').textContent    = dateLabel;
     document.getElementById('ta-result-elapsed').textContent = elapsedStr;
 
     taLastCopied = taCurrentNote
-        ? `${taCurrentNote} — ${timeLabel} — ${elapsedStr}`
-        : `${timeLabel} — ${elapsedStr}`;
+        ? `${taCurrentNote} — ${timeLabel} ${dateLabel} — ${elapsedStr}`
+        : `${timeLabel} ${dateLabel} — ${elapsedStr}`;
 }
 
 // ── Copy ───────────────────────────────────────────────────────────────────────
@@ -112,23 +130,24 @@ function copyTimeAgoResult() {
 
 // ── Stop ───────────────────────────────────────────────────────────────────────
 function stopTimeAgo() {
-    if (taTracking && taHours24 !== null) {
+    if (taTracking && taTargetTime) {
         saveTaHistory({
             note:      taCurrentNote,
             timeLabel: document.getElementById('ta-result-time').textContent,
+            dateLabel: document.getElementById('ta-result-date').textContent,
             elapsed:   document.getElementById('ta-result-elapsed').textContent,
         });
     }
 
     taTracking    = false;
-    taHours24     = null;
-    taMinutes     = null;
+    taTargetTime  = null;
     taLastCopied  = '';
     taCurrentNote = '';
 
     document.getElementById('ta-result').style.display      = 'none';
     document.getElementById('ta-stop-btn').style.display    = 'none';
     document.getElementById('ta-result-note').style.display = 'none';
+    document.getElementById('ta-d').value    = 0;
     document.getElementById('ta-h').value    = '';
     document.getElementById('ta-m').value    = '';
     document.getElementById('ta-ampm').value = 'AM';
@@ -167,6 +186,7 @@ function renderTaHistory() {
                         <span class="history-time">${escapeHtml(h.timeLabel)}</span>
                         <span class="history-meta">${escapeHtml(h.elapsed)}</span>
                     </div>
+                    ${h.dateLabel ? `<div class="history-dateline">${escapeHtml(h.dateLabel)}</div>` : ''}
                 </div>`).join('')}
         </div>`;
 

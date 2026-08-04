@@ -58,6 +58,9 @@ DOM.btH.addEventListener('keydown', e => { if (e.key === 'Enter') DOM.btM.focus(
 DOM.btM.addEventListener('keydown', e => { if (e.key === 'Enter') DOM.btS.focus(); });
 DOM.btS.addEventListener('keydown', e => { if (e.key === 'Enter') calcBacktrack(); });
 
+document.getElementById('ta-d').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('ta-h').focus();
+});
 document.getElementById('ta-h').addEventListener('keydown', e => {
     if (e.key === 'Enter') document.getElementById('ta-m').focus();
 });
